@@ -2,7 +2,8 @@
 
 | المجلد | شنو فيه |
 |---|---|
-| `StreamerParty_Windows_1.4.3/` | اللعبة الجاهزة. شغّل `StreamerParty.exe` (بالمستودع تلقاها بصفحة الإصدارات) |
+| `StreamerParty_Windows_1.5/` | آخر نسخة منشورة، فيها سالم الجديد (بالمستودع تلقاها بصفحة الإصدارات). شغّل `StreamerParty.exe` |
+| `StreamerParty_Windows_1.4.3/` | النسخة المنشورة اللي قبلها |
 | `StreamerParty_Unity_Dahoom/` | مشروع Unity الكامل القابل للتعديل (Unity 6000.5.3f1) |
 | `Source_Art/` | ملفات Blender والسكربتات اللي سوت القطوة والأشجار والأصوات |
 | `Screenshots/` | صور من اللعبة |
@@ -30,7 +31,7 @@ StreamerParty.exe -inputtest 1 -out input.txt
 
 - اللعبة: `PogoCat_Windows_Salem/PogoCat.exe`. النسخة الأصلية في `PogoCat_Windows` ما تغيّرت.
 - المشروع: `PogoCat_Unity_Salem` (نفس إصدار Unity). كود سالم في `Assets/PogoCat/Scripts/Npc`.
-- مجسم سالم القابل للتعديل: `Source_Art/Salem/Salem.blend`، والخامات في `Source_Art/Salem/textures`، والتصدير يصير بـ `Source_Art/Salem/build.sh`.
+- مجسم سالم القديم: `Source_Art/Salem/Salem.blend`، والخامات في `Source_Art/Salem/textures`، والتصدير يصير بـ `Source_Art/Salem/build.sh`. سالم الجديد تحت بقسم 1.5.
 - الحفظ مشترك بين النسختين.
 
 ## نسخة بسبوسة (منفصلة، وفيها سالم بعد)
@@ -80,7 +81,7 @@ StreamerParty.exe -inputtest 1 -out input.txt
 - فيزياء السيارات: أول `Scripts/Kart/Kart.cs`. بعد أي تعديل شغّل `Tools/unity_streamer.sh KartBench.Run` (36 سباق).
 - زر التحديث: `Scripts/Core/Updater.cs` و`Scripts/UI/UpdateUI.cs`. اللعبة تقرأ `update.json` من آخر إصدار على GitHub.
 
-## ستريمر بارتي 1.4.3 (آخر نسخة، فيها كل شي)
+## ستريمر بارتي 1.4.3 (آخر نسخة منشورة، فيها كل شي)
 
 - المشروع: `StreamerParty_Unity_Dahoom`. البناء: `Tools/unity_dahoom.sh Builder.Release`.
 - المجسمات: `Source_Art/Noni` و`Basbousa_New` و`Dahoom` و`Karts`، والمدن ومعالمها والأدوات `Source_Art/Gulf`. الملفات المؤقتة والصور المرجعية مو مرفوعة.
@@ -92,3 +93,19 @@ StreamerParty.exe -inputtest 1 -out input.txt
 1. غيّر رقم النسخة في `Assets/PogoCat/Editor/ProjectSetup.cs` (`bundleVersion`)، وابنِ النسخة.
 2. اكتب شنو الجديد في `Tools/pack_streamer.py` و`Tools/readme_streamer.txt`، وشغّله مع اسم مجلد اللعبة: يسوي ملف التحميل و`update.json` داخل `Builds/Upload/<رقم النسخة>`.
 3. ارفع الملفين بإصدار جديد على GitHub باسم `v` ورقم النسخة. كل اللي عندهم اللعبة يطلع لهم الزر البرتقالي.
+
+## ستريمر بارتي 1.5 (سالم الجديد)
+
+- اللعبة: `StreamerParty_Windows_1.5/StreamerParty.exe`. المشروع نفسه: `StreamerParty_Unity_Dahoom`، والنسخ اللي قبلها ما تغيّرت.
+- المجسم القابل للتعديل: `Source_Art/Salem_New/out/Salem.blend` (المجسم والهيكل العظمي والتعابير والحركات)، وللعبة `Source_Art/Salem_New/out/Salem.fbx`. الخامات في `Source_Art/Salem_New/textures`.
+- داخل المشروع: الـ prefab في `Assets/PogoCat/Prefabs/NPC_SALEM.prefab`، وسلوكه في `Scripts/Npc/SalemNpc.cs`، وخطواته ووقفته في `Scripts/Npc/Footing.cs`.
+- نعاله: كل فردة مجسم بروحها (`Salem_ShoeL` و`Salem_ShoeR`)، والنعل الزايد `Salem_LiftL` مربوط بريله اليسار بس، جهة الساعة الحمرا.
+- **سماكة النعل الزايد** (المرسوم 9 سم، ومسموح من 3 إلى 15 سم، والريلين يبقون على الأرض):
+  - Unity: افتح `NPC_SALEM.prefab` ← `Salem Npc` ← `Shoes (metres)` ← `Lift Depth` (‏0.03 إلى 0.15). يتغيّر حتى واللعبة شغالة.
+  - Blender: اختر `SalemRig` ← Object Properties ← Custom Properties ← `lift_depth`.
+  - داخل السيارة يبقى 9 سم مثل الرسمة.
+- بعد تعديل الشكل أو الحركات: `Source_Art/Salem_New/all.sh` (يبني المجسم كامل ويفحصه)، بعده `Tools/salem_import.sh`، بعده `Tools/unity_dahoom.sh Builder.SetupAndDev` للتجربة و`Builder.Release` للنسخة النهائية.
+- الأجزاء: الشعر `sal_hair.py`، الراس `sal_head.py`، الوجه `sal_face.py`، الإيدين وأشكالها `sal_hand.py`، النعال `sal_shoe.py`، الحركات `sal_clips.py` و`sal_seat.py` (بالسيارة).
+- الفحص: `Tools/salem_shots.sh` (صور من كل الجهات بدون نافذة).
+- وقفة الانحناء (إيده على ركبته) انشالت من اللعبة. الحركة `Lean` باقية بملف Blender بس، والـ prefab ما ياخذها.
+- الإغلاق: `Scripts/Core/QuickExit.cs` يسكّر البرنامج أول ما ينحفظ التقدم. محرك Unity كان يكتب ملف رسم مؤقت (`dx12_pso_cache_lib.bin`) وقت الإغلاق، وإذا كان الملف خربان تطيح اللعبة. الفحص: `Tests/salem2/code/close.sh`.

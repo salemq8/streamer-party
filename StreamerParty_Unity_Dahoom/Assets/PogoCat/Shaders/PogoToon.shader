@@ -13,6 +13,7 @@ Shader "PogoCat/Toon"
         _Cloud ("Cloud translucency", Range(0,1)) = 0
         _Wave ("Wind (needs _WAVE)", Float) = 2.4
         _Matte ("Highlights follow the painted tone", Range(0,1)) = 0
+        _Clear ("No cast shadows on it (a face whose shade is painted)", Range(0,1)) = 0
         [Enum(UnityEngine.Rendering.CullMode)] _Cull ("Cull", Float) = 2
     }
     SubShader
@@ -21,7 +22,7 @@ Shader "PogoCat/Toon"
         HLSLINCLUDE
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         CBUFFER_START(UnityPerMaterial)
-            float4 _MainTex_ST; half4 _Color; half _VertexColor, _Rim, _Gloss, _Emission, _Softness, _Cloud, _Cull, _Matte; float _Wave;
+            float4 _MainTex_ST; half4 _Color; half _VertexColor, _Rim, _Gloss, _Emission, _Softness, _Cloud, _Cull, _Matte, _Clear; float _Wave;
         CBUFFER_END
         TEXTURE2D(_MainTex); SAMPLER(sampler_MainTex);
         half4 _PogoFogColor, _PogoLowColor, _PogoShadowTint, _PogoSkyLight, _PogoGroundLight, _PogoRimColor; float4 _PogoFogParams; // x start, y 1/range, z low height, w 1/low range
@@ -86,7 +87,7 @@ Shader "PogoCat/Toon"
                 Light L = GetMainLight(TransformWorldToShadowCoord(i.ws));
                 half ndl = dot(n, L.direction);
                 half lit = smoothstep(-_Softness, _Softness * 0.9 + 0.12, ndl + _Cloud * 0.35);
-                lit *= lerp(L.shadowAttenuation, 1, _Cloud * 0.6);
+                lit *= lerp(L.shadowAttenuation, 1, max(_Cloud * 0.6, _Clear));
                 half ao = 1;
                 #if defined(_SCREEN_SPACE_OCCLUSION)
                     AmbientOcclusionFactor f = GetScreenSpaceAmbientOcclusion(GetNormalizedScreenSpaceUV(i.cs)); ao = f.indirectAmbientOcclusion; lit *= lerp(1, f.directAmbientOcclusion, 0.5);

@@ -42,8 +42,13 @@ __pycache__/
 /Source_Art/Dahoom/build/
 /Source_Art/Dahoom/car/build/
 /Source_Art/Dahoom/race/build*/
+/Source_Art/Salem_New/build/
 # reference drawings stay on the author's computer
 /Source_Art/Noni/ref/
 /Source_Art/Basbousa_New/reference/
 /Source_Art/Dahoom/ref*/
+/Source_Art/Salem_New/ref/
+# working notes
+/Source_Art/Salem_New/PLAN.md
+/Screenshots/64_salem_shoes.jpg
 /Screenshots/5?_before_after*

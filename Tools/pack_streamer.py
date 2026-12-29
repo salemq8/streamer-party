@@ -1,11 +1,11 @@
-"""Packs a finished game folder for GitHub: py -3.12 -X utf8 Tools/pack_streamer.py StreamerParty_Windows_1.4.3
+"""Packs a finished game folder for GitHub: py -3.12 -X utf8 Tools/pack_streamer.py StreamerParty_Windows_1.5
 Writes Builds/Upload/<version>/StreamerParty_Windows.zip and update.json (the file the Updates button in the game reads).
 The game folder is only read. Before a new version: change bundleVersion in ProjectSetup.cs, build, write what is new below
 (short lines) and in Tools/readme_streamer.txt. Both files go to the release under exactly these names."""
 import hashlib,json,pathlib,re,sys,zipfile
 # the update page in the game shows the first four lines
-NEW_AR=['4 حلبات يديدة: الكويت والدوحة والرياض وجدة','7 سواقين بسياراتهم، ومعاهم نوني ودحوم','درفت يديد وتصادم حقيقي، و4 مودات و3 كؤوس و10 أدوات','يد بلايستيشن وإكس بوكس، وسباقات أسرع وأنعم']
-NEW_EN=['Four new tracks: Kuwait, Doha, Riyadh and Jeddah','Seven drivers with their own cars, Noni and Dahoom among them','New drifting and real bumps, four ways to race, three cups, ten items','PlayStation and Xbox controllers, and faster, smoother races']
+NEW_AR=['سالم انبنى من يديد: الوجه واللحية والشعر والهودي السماوي','يلوّح لك بآخر نطة وعينه عليك لين تهبط، وبعدها يحتفل معاك','بشكله اليديد بعد داخل سيارته الزرقا بالسباق','تصليح: اللعبة ما تطيح وقت الإغلاق']
+NEW_EN=['Salem rebuilt from scratch: face, beard, hair and sky-blue hoodie','He waves you in at the last jump, then celebrates with you','His new look in his blue car in the kart races too','Fixed: the game no longer crashes while closing']
 root=pathlib.Path(__file__).resolve().parent.parent; game=root/sys.argv[1]; readme='اقرأني - README.txt'
 version=re.search(r'bundleVersion: (\S+)',(root/'StreamerParty_Unity_Dahoom/ProjectSettings/ProjectSettings.asset').read_text(encoding='utf-8'))[1]
 assert game.name.endswith(version),(game.name,version)

@@ -29,6 +29,7 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
+    - _Clear: 0
     - _Cloud: 0
     - _Cull: 0
     - _Emission: 1.2

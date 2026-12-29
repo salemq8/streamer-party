@@ -4,14 +4,14 @@ using UnityEngine;
 namespace PogoCat
 {
     /// <summary>
-    /// Arms and legs of Salem, Omar and Dhari when the game itself moves them (at the wheel). Same rules as Source_Art/Human/pose.py: every big joint has a half-way bone
+    /// Arms and legs of the people when the game itself moves them (at the wheel, and the planted feet of Salem). Same rules as Source_Art/Human/pose.py: every big joint has a half-way bone
     /// that keeps its volume, the turn of the forearm is spread from the shoulder to the wrist, the collarbone follows the arm, and a wrist never bends further than it can.
     /// All rotations are measured from the rest pose, in the space of the model.
     /// </summary>
     public class HumanLimbs
     {
         class Bone { public Transform t; public Quaternion rest; public Vector3 at; }
-        readonly Dictionary<string, Bone> b = new Dictionary<string, Bone>(); readonly Transform model; static readonly string[] Side = { ".L", ".R" }; public readonly float[] twist = new float[2], bend = new float[2], reach = new float[2];
+        readonly Dictionary<string, Bone> b = new Dictionary<string, Bone>(); readonly Transform model; static readonly string[] Side = { ".L", ".R" }, LegBones = { "hip", "upperleg", "knee", "lowerleg", "foot" }; readonly Bone[][] legs = new Bone[2][]; public readonly float[] twist = new float[2], bend = new float[2], reach = new float[2];
         const float MaxBend = 46;
 
         public HumanLimbs(Transform model)
@@ -21,10 +21,12 @@ namespace PogoCat
                 var bind = s.sharedMesh.bindposes; var bones = s.bones; Matrix4x4 toModel = model.worldToLocalMatrix * s.transform.localToWorldMatrix;
                 for (int i = 0; i < bones.Length; i++) { if (bones[i] == null || b.ContainsKey(bones[i].name)) continue; var m = toModel * bind[i].inverse; b[bones[i].name] = new Bone { t = bones[i], rest = Quaternion.LookRotation(m.GetColumn(2), m.GetColumn(1)), at = m.GetPosition() }; }
             }
+            for (int s = 0; s < 2; s++) { legs[s] = new Bone[5]; for (int i = 0; i < 5; i++) b.TryGetValue(LegBones[i] + Side[s], out legs[s][i]); }
         }
         public bool Ready => b.ContainsKey("deltoid.L") && b.ContainsKey("wrist.R");
         Quaternion D(string n) => Quaternion.Inverse(model.rotation) * b[n].t.rotation * Quaternion.Inverse(b[n].rest);
-        void Set(string n, Quaternion d) { if (b.TryGetValue(n, out var x)) x.t.rotation = model.rotation * d * x.rest; }
+        void Set(string n, Quaternion d) { if (b.TryGetValue(n, out var x)) Set(x, d); }
+        void Set(Bone x, Quaternion d) { if (x != null) x.t.rotation = model.rotation * d * x.rest; }
         Vector3 Pos(string n) => model.InverseTransformPoint(b[n].t.position);
         static float Ss(float a, float c, float x) { x = Mathf.Clamp01((x - a) / (c - a)); return x * x * (3 - 2 * x); }
         static Quaternion Half(Quaternion q) => Quaternion.Slerp(Quaternion.identity, q, 0.5f);
@@ -50,12 +52,21 @@ namespace PogoCat
             Set("deltoid" + S, Half(U * Quaternion.Inverse(C)) * C); Set("upperarm" + S, U); Set("uptwist" + S, U * T(0.16f)); Set("elbow" + S, Half(L * Quaternion.Inverse(U)) * U * T(0.30f)); Set("lowerarm" + S, L * T(0.42f)); Set("lowtwist" + S, L * T(0.72f)); Set("wrist" + S, Half(sw) * L * T(1)); Set("hand" + S, want);
         }
 
-        /// <summary>Sitting: ankle to its place, knee towards the pole.</summary>
-        public void Leg(int s, Vector3 ankle, Vector3 pole, Quaternion foot)
+        /// <summary>Ankle to its place, knee towards the pole: feet on the pedals or on the ground. twist: this part of the turn between shin and foot is already in the shin, so that the trousers do not wring at the ankle.
+        /// longer: thigh and shin are so many times as long as in the model (Salem on another extra sole), then knee and ankle are put on their places in every frame, also at 1; 0 = nobody touches them.</summary>
+        public void Leg(int s, Vector3 ankle, Vector3 pole, Quaternion foot, float twist = 0, float longer = 0)
         {
-            string S = Side[s]; ankle = model.InverseTransformPoint(ankle); pole = Quaternion.Inverse(model.rotation) * pole; Vector3 a = b["upperleg" + S].at, k = b["lowerleg" + S].at, f = b["foot" + S].at; Quaternion P = D("pelvis"); Reach(Pos("upperleg" + S), (k - a).magnitude, (f - k).magnitude, ankle, pole, out Vector3 up, out Vector3 low);
-            Quaternion U = Quaternion.FromToRotation(P * (k - a).normalized, up) * P, L = Quaternion.FromToRotation(U * (f - k).normalized, low) * U; Set("hip" + S, Half(U * Quaternion.Inverse(P)) * P); Set("upperleg" + S, U); Set("knee" + S, Half(L * Quaternion.Inverse(U)) * U); Set("lowerleg" + S, L); Set("foot" + S, Quaternion.Inverse(model.rotation) * foot);
+            var g = legs[s]; Quaternion inv = Quaternion.Inverse(model.rotation); ankle = model.InverseTransformPoint(ankle); pole = inv * pole; foot = inv * foot; Vector3 a = g[1].at, k = g[3].at, f = g[4].at, hip = model.InverseTransformPoint(g[1].t.position); float grow = longer > 0 ? longer : 1, l1 = (k - a).magnitude * grow, l2 = (f - k).magnitude * grow; Quaternion P = D("pelvis"); Reach(hip, l1, l2, ankle, pole, out Vector3 up, out Vector3 low);
+            Quaternion U = Quaternion.FromToRotation(P * (k - a).normalized, up) * P, L = Quaternion.FromToRotation(U * (f - k).normalized, low) * U; Vector3 shin = (f - k).normalized; Quaternion T = twist == 0 ? Quaternion.identity : Quaternion.AngleAxis(Turn(Quaternion.Inverse(L) * foot, shin) * twist, shin);
+            Set(g[0], Half(U * Quaternion.Inverse(P)) * P); Set(g[1], U); Set(g[2], Half(L * Quaternion.Inverse(U)) * U * Half(T)); Set(g[3], L * T); Set(g[4], foot);
+            if (longer > 0) { Vector3 knee = hip + up * l1; g[2].t.position = g[3].t.position = model.TransformPoint(knee); g[4].t.position = model.TransformPoint(knee + low * l2); }
         }
+        /// <summary>How far the hip has to come down for this leg to reach the ankle (world space); negative = so much is still free. longer: as in Leg.</summary>
+        public float Drop(int s, Vector3 ankle, float longer = 1) { var g = legs[s]; Vector3 h = g[1].t.position - ankle; float l = (((g[3].at - g[1].at).magnitude + (g[4].at - g[3].at).magnitude) * longer - 0.0025f) * model.lossyScale.y; return h.y - Mathf.Sqrt(Mathf.Max(0.01f, l * l - h.x * h.x - h.z * h.z)); }
+        /// <summary>From the hip joint to the ankle in the rest pose, in the space of the model; and the size of the model in the world.</summary>
+        public float Span(int s) => (legs[s][4].at - legs[s][1].at).magnitude; public float Size => model.lossyScale.y;
+        /// <summary>The ankle: where it is now in the world, and where it is in the rest pose in the space of the model.</summary>
+        public Vector3 Ankle(int s) => legs[s][4].t.position; public Vector3 AnkleAtRest(int s) => legs[s][4].at;
         public Vector3 Wrist(int s) => b["hand" + Side[s]].t.position;
     }
 }

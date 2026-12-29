@@ -24,7 +24,7 @@ namespace PogoCat
             {
                 case "basbousa": src = A.basModel; clips = A.basClips; mat = BasbousaVisual.Skin(A, out _); break;
                 case "noni": src = A.noniModel; clips = A.noniClips; mat = NoniGear.Look(A, out _); break;
-                case "salem": src = A.salemModel; clips = A.salemClips; { var body = A.Textured("salem", A.salemColor, 0.55f, 0.04f, 0.07f); var eyes = A.Textured("salem eyes", A.salemEyes, 0.05f, 0.25f, 0.10f); mat = n => n == "Salem_Eyes" ? eyes : body; } break;
+                case "salem": { var npc = A.salemPrefab.GetComponent<SalemNpc>(); src = A.salemPrefab.transform.GetChild(0).gameObject; clips = npc.clips; mat = npc.Skin; } break;
                 case "omar": { var npc = A.omarPrefab.GetComponent<OmarNpc>(); src = A.omarPrefab.transform.GetChild(0).gameObject; clips = npc.clips; mat = n => n == "Omar_Eyes" ? npc.eyesMaterial : npc.bodyMaterial; } break;
                 case "dhari": { var npc = A.dhariPrefab.GetComponent<DhariNpc>(); src = A.dhariPrefab.transform.GetChild(0).gameObject; clips = npc.clips; mat = n => n == "Dhari_Eyes" ? npc.eyesMaterial : npc.bodyMaterial; } break;
                 case "dahoom": { var npc = A.dahoomPrefab.GetComponent<DahoomNpc>(); src = A.dahoomPrefab.transform.GetChild(0).gameObject; clips = npc.clips; mat = n => n == "Dahoom_Body" ? npc.bodyMaterial : n == "Dahoom_Head" ? npc.headMaterial : n == "Dahoom_Eyes" ? npc.eyesMaterial : npc.colorMaterial; } break;
@@ -41,7 +41,7 @@ namespace PogoCat
             for (int i = 0; i < 2; i++) { ua[i] = F("upperarm" + sd[i]); la[i] = F("lowerarm" + sd[i]); ha[i] = F("hand" + sd[i]); ul[i] = F("upperleg" + sd[i]); ll[i] = F("lowerleg" + sd[i]); ft[i] = F("foot" + sd[i]); } if (cat || bas) hinges = new Hinges(model); if (cat) { catEyes = new[] { F("eye.L"), F("eye.R") }; eyeScale = catEyes.Select(e => e != null ? e.localScale : Vector3.one).ToArray(); } if (cat || noni) { scarf = new[] { "scarfA", "scarfB" }.Select(n => new[] { F(n + 1), F(n + 2), F(n + 3) }).Where(x => x.All(y => y != null)).ToArray(); }
             anim = model.GetComponent<Animation>(); if (anim == null) anim = model.gameObject.AddComponent<Animation>(); anim.playAutomatically = false; anim.cullingType = AnimationCullingType.AlwaysAnimate; string Short(string n) => n.Contains("|") ? n.Substring(n.LastIndexOf('|') + 1) : n; foreach (var c in clips) if (anim.GetClip(Short(c.name)) == null) anim.AddClip(c, Short(c.name));
             if (human) limbs = new HumanLimbs(model); if (noni) { var calm = anim["Model"]; calm.enabled = true; calm.weight = 1; anim.Sample(); wear = new NoniGear(model); calm.enabled = false; } string Has(params string[] names) { foreach (var n in names) if (anim.GetClip(n) != null) return n; return Short(clips[0].name); }   // a clip that is not there yet must not stop the race
-            rest = Has(human || noni || bas ? "Drive" : "Ride", "Idle"); win = Has(noni || bas ? "DriveWin" : who.id == "salem" ? "Celebrate" : human ? "Cheer" : "Victory", "Laugh", rest); foreach (AnimationState s in anim) s.wrapMode = WrapMode.Loop; anim.Play(rest); anim[rest].time = who.id.Length * 0.37f; SetFace(Face.Calm, 0);
+            rest = Has(human || noni || bas ? "Drive" : "Ride", "Idle"); win = Has(noni || bas ? "DriveWin" : human ? "Cheer" : "Victory", "Laugh", rest); foreach (AnimationState s in anim) s.wrapMode = WrapMode.Loop; anim.Play(rest); anim[rest].time = who.id.Length * 0.37f; SetFace(Face.Calm, 0); Put("LiftThin", 0); Put("LiftThick", 0);   // the prefab may stand on another sole in the levels; the pedals are made for the drawn one
         }
 
         public void SetFace(Face f, float t)
@@ -63,6 +63,8 @@ namespace PogoCat
 
         float Shape(string n, float want, float dt) { shown.TryGetValue(n, out float v); v = Mathf.MoveTowards(v, want, dt * (n.StartsWith("Blink") ? 18 : 7)); shown[n] = v; Put(n, v); return v; }
         void Put(string n, float v) { foreach (var s in shapes) if (s.n == n) s.r.SetBlendShapeWeight(s.i, v * 100); }
+        /// <summary>Salem's eyes are open or closed and never in between, see SalemNpc.Lids.</summary>
+        void Lids() { bool joy = shown["Happy"] >= 0.5f, shut = !joy && shown["Blink"] >= 0.5f; foreach (var s in shapes) if (s.r.name.EndsWith("_Eyes")) { if (s.n == "Happy") s.r.SetBlendShapeWeight(s.i, joy ? 100 : 0); else if (s.n == "Blink") s.r.SetBlendShapeWeight(s.i, shut ? 100 : 0); } }
 
         /// <summary>Runs after the clip has posed the body. seat, wheel and pedals are in kart space.</summary>
         public void Pose(float dt, Transform kart, Transform wheel, float steer, float accel, float hurt)
@@ -99,7 +101,7 @@ namespace PogoCat
         {
             var h = who.body; Vector3 right = kart.right, up = kart.up, fwd = kart.forward; GripError = 0; for (int s = 0; s < 2; s++)
             {
-                float side = s == 0 ? -1 : 1; Vector3 Way(Vector3 v) => right * side * v.x + up * v.y + fwd * v.z; limbs.Leg(s, kart.TransformPoint(new Vector3(side * h.ankle.x, h.ankle.y, h.ankle.z)), Way(h.knee), Quaternion.AngleAxis(side * h.foot.x, up) * Quaternion.AngleAxis(h.foot.y, right) * kart.rotation);
+                float side = s == 0 ? -1 : 1; Vector3 Way(Vector3 v) => right * side * v.x + up * v.y + fwd * v.z; Quaternion foot = Quaternion.AngleAxis(side * h.foot.x, up) * Quaternion.AngleAxis(h.foot.y, right) * kart.rotation; limbs.Leg(s, kart.TransformPoint(new Vector3(side * h.ankle.x, h.ankle.y, h.ankle.z)) + foot * Vector3.up * (s == 0 ? h.liftL * h.size * kart.lossyScale.x : 0), Way(h.knee), foot);
                 Vector3 rim = wheel.TransformPoint(new Vector3(side * KartHuman.SteerRim, 0, 0)), outer = Quaternion.AngleAxis(-Mathf.DeltaAngle(0, wheel.localEulerAngles.z) * h.follow, wheel.forward) * wheel.right * side, ahead = wheel.forward; float roll = h.roll * Mathf.Deg2Rad; Vector3 finger = ahead * Mathf.Cos(roll) - outer * Mathf.Sin(roll), back = outer * Mathf.Cos(roll) + ahead * Mathf.Sin(roll); Vector3 wrist = rim + (back * h.gripDown - finger * h.gripIn) * (h.size * kart.lossyScale.x);
                 limbs.Arm(s, wrist, finger, back, Way(h.elbow), ik); if (ik > 0.99f) GripError = Mathf.Max(GripError, Vector3.Distance(limbs.Wrist(s), wrist));
             }
@@ -109,7 +111,7 @@ namespace PogoCat
         {
             if (faceFor > 0) { faceFor -= dt; if (faceFor <= 0) SetFace(Face.Calm, 0); } nextBlink -= dt; if (nextBlink < 0) { nextBlink = Random.Range(1.8f, 4.6f); blink = 0.14f; } blink = Mathf.Max(0, blink - dt); bool shut = blink > 0 && face == Face.Calm;
             if (cat) { for (int i = 0; i < 2; i++) if (catEyes[i] != null) { var e = eyeScale[i]; e.y *= shut ? 0.1f : 1; catEyes[i].localScale = e; } }
-            else if (dahoom) Dahoom(dt, shut); else { Shape("Blink", shut || face == Face.Hurt ? 1 : 0, dt); Shape("BlinkL", shut || face == Face.Hurt ? 1 : 0, dt); Shape("BlinkR", shut || face == Face.Hurt ? 1 : 0, dt); Shape("Happy", face == Face.Happy ? 0.9f : 0, dt); Shape("Smile", face == Face.Hurt ? 0 : face == Face.Happy ? 1 : 0.45f, dt); Shape("Open", face == Face.Calm ? 0 : 0.75f, dt); Shape("BrowUp", face == Face.Hurt ? 0.8f : 0, dt); Shape("Wide", 0, dt); }
+            else if (dahoom) Dahoom(dt, shut); else { Shape("Blink", shut || face == Face.Hurt ? 1 : 0, dt); Shape("BlinkL", shut || face == Face.Hurt ? 1 : 0, dt); Shape("BlinkR", shut || face == Face.Hurt ? 1 : 0, dt); Shape("Happy", face == Face.Happy ? 0.9f : 0, dt); Shape("Smile", face == Face.Hurt ? 0 : face == Face.Happy ? 1 : 0.45f, dt); Shape("Open", face == Face.Calm ? 0 : face == Face.Hurt && human ? who.body.ouch : 0.75f, dt); Shape("BrowUp", face == Face.Hurt ? 0.8f : 0, dt); Shape("Wide", 0, dt); if (who.id == "salem") Lids(); }
         }
 
         /// <summary>

@@ -23,7 +23,7 @@ namespace PogoCat.EditorTools
 
         static readonly Dictionary<string, string> Fades = new Dictionary<string, string>
         {
-            { "salem", "Idle>Wave Wave>WaveBig WaveBig>Clap Clap>Idle Idle>ThumbsUp ThumbsUp>Celebrate Celebrate>Clap" },
+            { "salem", "Idle>Wave Wave>Idle Wave>ThumbsUp ThumbsUp>Idle Idle>WaveBig WaveBig>Clap Clap>WaveBig WaveBig>Celebrate Celebrate>Clap Clap>ThumbsUp ThumbsUp>Clap" },
             { "omar", "Idle>ThumbsUp IdlePocket>ThumbsUp ThumbsUp>Idle ThumbsUp>Cheer Idle>Cheer IdlePocket>Encourage Encourage>IdlePocket Double>Idle" },
             { "dhari", "Idle>Tap Idle>Cheer Cheer>Clap Clap>Idle Idle>Oops Oops>Palm Palm>Idle Nod>Cheer" },
             { "basbousa", "" }, { "cat", "" }
@@ -34,7 +34,7 @@ namespace PogoCat.EditorTools
             var A = GameAssets.I; GameObject src; AnimationClip[] clips; Func<string, Material> mat;
             switch (id)
             {
-                case "salem": { src = A.salemModel; clips = A.salemClips; var body = A.Textured("salem", A.salemColor, 0.55f, 0.04f, 0.07f); var eyes = A.Textured("salem eyes", A.salemEyes, 0.05f, 0.25f, 0.10f); mat = n => n.EndsWith("_Eyes") ? eyes : body; break; }
+                case "salem": { var n0 = A.salemPrefab.GetComponent<SalemNpc>(); src = A.salemPrefab.transform.GetChild(0).gameObject; clips = n0.clips; mat = n0.Skin; break; }
                 case "omar": { var n0 = A.omarPrefab.GetComponent<OmarNpc>(); src = A.omarPrefab.transform.GetChild(0).gameObject; clips = n0.clips; mat = n => n.EndsWith("_Eyes") ? n0.eyesMaterial : n0.bodyMaterial; break; }
                 case "dhari": { var n0 = A.dhariPrefab.GetComponent<DhariNpc>(); src = A.dhariPrefab.transform.GetChild(0).gameObject; clips = n0.clips; mat = n => n.EndsWith("_Eyes") ? n0.eyesMaterial : n0.bodyMaterial; break; }
                 case "basbousa": { src = A.basModel; clips = A.basClips; var body = A.Textured("basbousa", A.basColor, 0.6f, 0.03f, 0.17f); var eyes = A.Textured("basbousa eyes", A.basEyes, 0.05f, 0.3f, 0.12f); var gear = A.Toon("basbousa gear", 0.45f, 0.8f, 0.05f); var fur = A.Toon("basbousa fur", 0.5f, 0.1f, 0.15f); mat = n => n.StartsWith("Bas_Eye") ? eyes : n == "Bas_Gear" ? gear : n == "Bas_Fur" ? fur : body; break; }

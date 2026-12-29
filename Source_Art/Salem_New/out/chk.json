@@ -1,0 +1,207 @@
+{
+ "fbx": "E:\\PogoCat\\Source_Art\\Salem_New\\out\\Salem.fbx",
+ "bad": [],
+ "largest_mm": 0.623201720944912,
+ "checks": {
+  "objects": [
+   true,
+   "['SalemRig', 'Salem_Body', 'Salem_Eyes', 'Salem_Far', 'Salem_Head', 'Salem_LiftL', 'Salem_ShoeL', 'Salem_ShoeR'], all meshes hang on SalemRig"
+  ],
+  "bones": [
+   true,
+   "64 bones, names and parents as in the model"
+  ],
+  "joints": [
+   true,
+   "at most 0.0001 mm from the model"
+  ],
+  "materials": [
+   true,
+   "{'Body': ['Salem_Body'], 'Head': ['Salem_Head'], 'Eyes': ['Salem_Eyes'], 'ShoeL': ['Salem_Shoes'], 'ShoeR': ['Salem_Shoes'], 'LiftL': ['Salem_Shoes'], 'Far': ['Salem_Body', 'Salem_Head', 'Salem_Shoes']}"
+  ],
+  "order of the materials": [
+   true,
+   "Unity numbers them in the order in which the faces use them: {'Body': [0], 'Head': [0], 'Eyes': [0], 'ShoeL': [0], 'ShoeR': [0], 'LiftL': [0], 'Far': [0, 1, 2]}"
+  ],
+  "mesh Body": [
+   true,
+   "15844 vertices, 30694 triangles, uv 0.002..0.998, at most 4 bones, sum of weights off by 4.5e-08, shapes [], 0.0002 mm and 0.0018 of a weight from the model, 0 of 17029 places in the texture differ, normals 99.9 % within 0.03 degrees (largest 0.1), 0 faces without area"
+  ],
+  "mesh Head": [
+   true,
+   "16714 vertices, 31218 triangles, uv 0.003..0.997, at most 2 bones, sum of weights off by 3.0e-08, shapes ['Blink', 'Happy', 'Smile', 'Open', 'BrowUp'], 0.0002 mm and 0.0009 of a weight from the model, 0 of 16927 places in the texture differ, normals 99.9 % within 0.04 degrees (largest 0.2), 0 faces without area"
+  ],
+  "mesh Eyes": [
+   true,
+   "706 vertices, 1320 triangles, uv 0.170..0.830, at most 1 bones, sum of weights off by 0.0e+00, shapes ['Blink', 'Happy', 'Smile', 'BrowUp'], 0.0002 mm and 0.0000 of a weight from the model, 0 of 706 places in the texture differ, normals 99.9 % within 0.03 degrees (largest 0.0), 0 faces without area"
+  ],
+  "mesh ShoeL": [
+   true,
+   "4643 vertices, 8402 triangles, uv 0.002..0.998, at most 1 bones, sum of weights off by 0.0e+00, shapes ['LiftThin', 'LiftThick'], 0.0001 mm and 0.0000 of a weight from the model, 0 of 4929 places in the texture differ, normals 99.9 % within 0.16 degrees (largest 0.5), 0 faces without area"
+  ],
+  "mesh ShoeR": [
+   true,
+   "4895 vertices, 8906 triangles, uv 0.002..0.998, at most 1 bones, sum of weights off by 0.0e+00, shapes [], 0.0000 mm and 0.0000 of a weight from the model, 0 of 5184 places in the texture differ, normals 99.9 % within 0.03 degrees (largest 0.1), 0 faces without area"
+  ],
+  "mesh LiftL": [
+   true,
+   "540 vertices, 898 triangles, uv 0.002..0.998, at most 1 bones, sum of weights off by 0.0e+00, shapes ['LiftThin', 'LiftThick'], 0.0000 mm and 0.0000 of a weight from the model, 0 of 548 places in the texture differ, normals 99.9 % within 0.20 degrees (largest 0.2), 0 faces without area"
+  ],
+  "mesh Far": [
+   true,
+   "12666 vertices, 22432 triangles, uv 0.002..0.998, at most 4 bones, sum of weights off by 4.7e-08, shapes []"
+  ],
+  "clips": [
+   true,
+   "['Celebrate', 'Cheer', 'Clap', 'Drive', 'Idle', 'Lean', 'Neutral', 'ThumbsUp', 'Wave', 'WaveBig']"
+  ],
+  "clip Neutral": [
+   true,
+   "90 frames = 3.00 s, 64 bones with curves, frames [0, 7, 19, 32, 46, 58, 70, 83, 90]: at most 0.047 mm from the pose code (Body, frame 70), curves of the lift shapes: none"
+  ],
+  "clip Idle": [
+   true,
+   "120 frames = 4.00 s, 64 bones with curves, frames [0, 8, 25, 43, 61, 77, 94, 112, 120]: at most 0.135 mm from the pose code (Body, frame 77), curves of the lift shapes: none"
+  ],
+  "clip Wave": [
+   true,
+   "60 frames = 2.00 s, 64 bones with curves, frames [0, 4, 13, 22, 31, 38, 47, 55, 60]: at most 0.118 mm from the pose code (Body, frame 55), curves of the lift shapes: none"
+  ],
+  "clip WaveBig": [
+   true,
+   "60 frames = 2.00 s, 64 bones with curves, frames [0, 4, 13, 22, 31, 38, 47, 55, 60]: at most 0.271 mm from the pose code (Body, frame 22), curves of the lift shapes: none"
+  ],
+  "clip Clap": [
+   true,
+   "24 frames = 0.80 s, 64 bones with curves, frames [0, 1, 5, 8, 13, 16, 19, 22, 24]: at most 0.230 mm from the pose code (Body, frame 19), curves of the lift shapes: none"
+  ],
+  "clip ThumbsUp": [
+   true,
+   "60 frames = 2.00 s, 64 bones with curves, frames [0, 4, 13, 22, 31, 38, 47, 55, 60]: at most 0.099 mm from the pose code (Body, frame 22), curves of the lift shapes: none"
+  ],
+  "clip Celebrate": [
+   true,
+   "48 frames = 1.60 s, 64 bones with curves, frames [0, 4, 10, 17, 25, 31, 37, 44, 48]: at most 0.359 mm from the pose code (Body, frame 48), curves of the lift shapes: none"
+  ],
+  "clip Lean": [
+   true,
+   "90 frames = 3.00 s, 64 bones with curves, frames [0, 7, 19, 32, 46, 58, 70, 83, 90]: at most 0.376 mm from the pose code (Body, frame 70), curves of the lift shapes: none"
+  ],
+  "clip Drive": [
+   true,
+   "90 frames = 3.00 s, 64 bones with curves, frames [0, 7, 19, 32, 46, 58, 70, 83, 90]: at most 0.623 mm from the pose code (Body, frame 32), curves of the lift shapes: none"
+  ],
+  "clip Cheer": [
+   true,
+   "42 frames = 1.40 s, 64 bones with curves, frames [0, 4, 10, 16, 22, 28, 34, 40, 42]: at most 0.606 mm from the pose code (Body, frame 10), curves of the lift shapes: none"
+  ],
+  "feet Neutral": [
+   true,
+   "91 frames: lowest point right shoe -0.001..+0.000 mm, lift -0.001..+0.000 mm, shoes move sideways at most 0.000 mm, trousers never below 264 mm (left) / 192 mm (right), the cuffs come down at most 2.1 mm, worst piercing left (32, 37.5) right (34, 39.9)"
+  ],
+  "feet Idle": [
+   true,
+   "121 frames: lowest point right shoe -0.010..+0.000 mm, lift -0.010..+0.000 mm, shoes move sideways at most 0.005 mm, trousers never below 265 mm (left) / 193 mm (right), the cuffs come down at most 5.5 mm, worst piercing left (32, 38.1) right (34, 39.9)"
+  ],
+  "feet Wave": [
+   true,
+   "61 frames: lowest point right shoe -0.000..+0.000 mm, lift -0.000..+0.000 mm, shoes move sideways at most 0.000 mm, trousers never below 265 mm (left) / 193 mm (right), the cuffs come down at most 5.1 mm, worst piercing left (32, 38.0) right (34, 40.0)"
+  ],
+  "feet WaveBig": [
+   true,
+   "61 frames: lowest point right shoe -0.000..+0.000 mm, lift -0.000..+0.000 mm, shoes move sideways at most 0.001 mm, trousers never below 267 mm (left) / 194 mm (right), the cuffs come down at most 7.0 mm, worst piercing left (32, 39.5) right (34, 30.2)"
+  ],
+  "feet Clap": [
+   true,
+   "25 frames: lowest point right shoe -0.000..+0.000 mm, lift -0.000..+0.000 mm, shoes move sideways at most 0.000 mm, trousers never below 266 mm (left) / 194 mm (right), the cuffs come down at most 5.7 mm, worst piercing left (32, 39.0) right (34, 30.6)"
+  ],
+  "feet ThumbsUp": [
+   true,
+   "61 frames: lowest point right shoe -0.000..+0.000 mm, lift -0.000..+0.000 mm, shoes move sideways at most 0.000 mm, trousers never below 266 mm (left) / 193 mm (right), the cuffs come down at most 4.4 mm, worst piercing left (32, 38.1) right (34, 30.6)"
+  ],
+  "feet Celebrate": [
+   true,
+   "49 frames: lowest point right shoe -0.000..+0.000 mm, lift -0.000..+0.000 mm, shoes move sideways at most 0.001 mm, trousers never below 265 mm (left) / 193 mm (right), the cuffs come down at most 12.8 mm, worst piercing left (35, 39.2) right (33, 28.8)"
+  ],
+  "feet Lean": [
+   true,
+   "91 frames: lowest point right shoe -0.001..+0.000 mm, lift -0.001..-0.000 mm, shoes move sideways at most 0.004 mm, trousers never below 263 mm (left) / 192 mm (right), the cuffs come down at most 6.8 mm, worst piercing left (31, 37.7) right (34, 39.8)"
+  ],
+  "lift 0.03": [
+   true,
+   "{'LiftThin': 1}, ankle -50.3 mm: lowest point -0.000 mm, the 34 vertices that stood on the ground now at -0.000..+0.144 mm; its 130 upper vertices at most 2.85 mm from the shoe (as drawn 2.99); the shoe moves against the sideways plane 0.000 mm, sole and upper by heights that differ by at most 3.3 mm of 200 (the slope of rise() in sal_shoe.py)"
+  ],
+  "lift 0.06": [
+   true,
+   "{'LiftThin': 0.5}, ankle -25.1 mm: lowest point -0.000 mm, the 34 vertices that stood on the ground now at -0.000..+0.290 mm; its 130 upper vertices at most 2.84 mm from the shoe (as drawn 2.99); the shoe moves against the sideways plane 0.000 mm, sole and upper by heights that differ by at most 1.7 mm of 200 (the slope of rise() in sal_shoe.py)"
+  ],
+  "lift 0.12": [
+   true,
+   "{'LiftThick': 0.5}, ankle +25.1 mm: lowest point -0.000 mm, the 34 vertices that stood on the ground now at -0.000..+0.581 mm; its 130 upper vertices at most 3.15 mm from the shoe (as drawn 2.99); the shoe moves against the sideways plane 0.000 mm, sole and upper by heights that differ by at most 1.7 mm of 200 (the slope of rise() in sal_shoe.py)"
+  ],
+  "lift 0.15": [
+   true,
+   "{'LiftThick': 1}, ankle +50.3 mm: lowest point -0.000 mm, the 34 vertices that stood on the ground now at -0.000..+0.727 mm; its 130 upper vertices at most 3.30 mm from the shoe (as drawn 2.99); the shoe moves against the sideways plane 0.000 mm, sole and upper by heights that differ by at most 3.3 mm of 200 (the slope of rise() in sal_shoe.py)"
+  ],
+  "far": [
+   true,
+   "22432 triangles = 28.0 % of 80118, by material [9280, 8010, 5142]; lowest point left -0.06 right -0.13 mm; painted in another colour than the full mesh: Salem_Body 0.07 %, Salem_Head 0.01 %, Salem_Shoes 0.00 % of the area"
+  ],
+  "far in Neutral": [
+   true,
+   "full mesh from it in mm, 99 % / largest: Body 1.7/3.0, Head 1.4/4.4, ShoeL 1.6/2.3, ShoeR 1.6/2.1, LiftL 1.4/1.7; outline from eight sides, 97104 looks: only the full one is hit 100, only the light one 84; the back of a surface is seen 18 times in the full, 2 times in the light one; vertices of the eyes behind the face: full 64, light 64 of 706"
+  ],
+  "far in Celebrate": [
+   true,
+   "full mesh from it in mm, 99 % / largest: Body 4.6/19.6, Head 1.4/4.4, ShoeL 1.6/2.3, ShoeR 1.6/2.1, LiftL 1.4/1.7; outline from eight sides, 96827 looks: only the full one is hit 150, only the light one 78; the back of a surface is seen 18 times in the full, 1 times in the light one; vertices of the eyes behind the face: full 64, light 64 of 706"
+  ],
+  "far in Lean": [
+   true,
+   "full mesh from it in mm, 99 % / largest: Body 4.2/10.2, Head 1.7/5.1, ShoeL 1.6/2.3, ShoeR 1.6/2.1, LiftL 1.4/1.7; outline from eight sides, 87689 looks: only the full one is hit 174, only the light one 59; the back of a surface is seen 15 times in the full, 4 times in the light one; vertices of the eyes behind the face: full 64, light 64 of 706"
+  ],
+  "far in Drive": [
+   true,
+   "full mesh from it in mm, 99 % / largest: Body 8.3/34.9, Head 1.5/4.7, ShoeL 1.6/2.3, ShoeR 1.6/2.1, LiftL 1.4/1.7; outline from eight sides, 86892 looks: only the full one is hit 260, only the light one 50; the back of a surface is seen 19 times in the full, 4 times in the light one; vertices of the eyes behind the face: full 64, light 64 of 706"
+  ],
+  "blend file": [
+   true,
+   "8835 KB, lift_depth 0.03..0.15, default 0.09, \"Depth of the extra sole under his left shoe in metres, measured under the heel. As drawn: 0.09. The left leg follows\"; 4 textures packed; 13 drivers, all simple; actions ['Celebrate', 'Cheer', 'Clap', 'Drive', 'Idle', 'Lean', 'Neutral', 'TPose', 'ThumbsUp', 'Wave', 'WaveBig']"
+  ],
+  "blend at 0.09": [
+   true,
+   "at most 0.623 mm from the pose code (Drive, frame 32)"
+  ],
+  "blend lift_depth in Neutral": [
+   true,
+   "depths 0.03..0.15: lowest point of the lift at most 0.063 mm off the ground, moves sideways 0.038 mm; leg ends 0.00 mm from the ankle, the knee bends 1.4 degrees more or less; head, eyes, right shoe 0.0000 mm; at most 2 vertices more of the trousers inside the shoe; when it is switched on (.0901) the body moves by 0.22 mm"
+  ],
+  "blend lift_depth in Idle": [
+   true,
+   "depths 0.03..0.15: lowest point of the lift at most 0.063 mm off the ground, moves sideways 0.039 mm; leg ends 0.00 mm from the ankle, the knee bends 1.2 degrees more or less; head, eyes, right shoe 0.0000 mm; at most 2 vertices more of the trousers inside the shoe; when it is switched on (.0901) the body moves by 0.18 mm"
+  ],
+  "blend lift_depth in Wave": [
+   true,
+   "depths 0.03..0.15: lowest point of the lift at most 0.063 mm off the ground, moves sideways 0.038 mm; leg ends 0.00 mm from the ankle, the knee bends 1.0 degrees more or less; head, eyes, right shoe 0.0000 mm; at most 1 vertices more of the trousers inside the shoe; when it is switched on (.0901) the body moves by 0.17 mm"
+  ],
+  "blend lift_depth in WaveBig": [
+   true,
+   "depths 0.03..0.15: lowest point of the lift at most 0.063 mm off the ground, moves sideways 0.038 mm; leg ends 0.00 mm from the ankle, the knee bends 1.7 degrees more or less; head, eyes, right shoe 0.0000 mm; at most 1 vertices more of the trousers inside the shoe; when it is switched on (.0901) the body moves by 0.12 mm"
+  ],
+  "blend lift_depth in Clap": [
+   true,
+   "depths 0.03..0.15: lowest point of the lift at most 0.063 mm off the ground, moves sideways 0.038 mm; leg ends 0.00 mm from the ankle, the knee bends 1.3 degrees more or less; head, eyes, right shoe 0.0000 mm; at most 1 vertices more of the trousers inside the shoe; when it is switched on (.0901) the body moves by 0.14 mm"
+  ],
+  "blend lift_depth in ThumbsUp": [
+   true,
+   "depths 0.03..0.15: lowest point of the lift at most 0.063 mm off the ground, moves sideways 0.038 mm; leg ends 0.00 mm from the ankle, the knee bends 1.2 degrees more or less; head, eyes, right shoe 0.0000 mm; at most 1 vertices more of the trousers inside the shoe; when it is switched on (.0901) the body moves by 0.15 mm"
+  ],
+  "blend lift_depth in Celebrate": [
+   true,
+   "depths 0.03..0.15: lowest point of the lift at most 0.063 mm off the ground, moves sideways 0.038 mm; leg ends 0.00 mm from the ankle, the knee bends 3.0 degrees more or less; head, eyes, right shoe 0.0000 mm; at most 1 vertices more of the trousers inside the shoe; when it is switched on (.0901) the body moves by 0.13 mm"
+  ],
+  "blend lift_depth in Lean": [
+   true,
+   "depths 0.03..0.15: lowest point of the lift at most 0.063 mm off the ground, moves sideways 0.039 mm; leg ends 0.00 mm from the ankle, the knee bends 3.1 degrees more or less; head, eyes, right shoe 0.0000 mm; at most 2 vertices more of the trousers inside the shoe; when it is switched on (.0901) the body moves by 0.08 mm"
+  ]
+ }
+}

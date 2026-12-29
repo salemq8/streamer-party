@@ -38,7 +38,7 @@ namespace PogoCat
         /// <summary>Smallest sideways gap between the island and anything on the road, including where moving platforms travel.</summary>
         public static float Free(Level level, Vector3 p, Platform home, Platform neighbour)
         {
-            float free = 9; Vector3 a = home.transform.position, b = neighbour.transform.position, ab = b - a; ab.y = 0; Vector3 ap = p - a; ap.y = 0; float t = Mathf.Clamp01(Vector3.Dot(ap, ab) / ab.sqrMagnitude); free = Mathf.Min(free, (ap - ab * t).magnitude - Radius - 0.6f);
+            float free = 9; Vector3 a = home.transform.position, b = neighbour.motion != null ? neighbour.motion.basePosition : neighbour.transform.position, ab = b - a; ab.y = 0; Vector3 ap = p - a; ap.y = 0; float t = Mathf.Clamp01(Vector3.Dot(ap, ab) / ab.sqrMagnitude); free = Mathf.Min(free, (ap - ab * t).magnitude - Radius - 0.6f);
             foreach (var q in level.platforms)
             {
                 if (q == home) continue; Vector3 c = q.motion != null ? q.motion.basePosition : q.transform.position, sl = q.motion != null ? q.motion.slide : Vector3.zero;

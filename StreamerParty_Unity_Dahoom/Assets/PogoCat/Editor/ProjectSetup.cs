@@ -42,7 +42,7 @@ namespace PogoCat.EditorTools
 
         static void Player()
         {
-            PlayerSettings.companyName = "PogoCat Studio"; PlayerSettings.productName = "Streamer Party"; PlayerSettings.bundleVersion = "1.4.3"; PlayerSettings.colorSpace = ColorSpace.Linear; PlayerSettings.SplashScreen.show = false;
+            PlayerSettings.companyName = "PogoCat Studio"; PlayerSettings.productName = "Streamer Party"; PlayerSettings.bundleVersion = "1.5"; PlayerSettings.colorSpace = ColorSpace.Linear; PlayerSettings.SplashScreen.show = false;
             PlayerSettings.fullScreenMode = FullScreenMode.FullScreenWindow; PlayerSettings.resizableWindow = true; PlayerSettings.runInBackground = false; PlayerSettings.defaultScreenWidth = 1280; PlayerSettings.defaultScreenHeight = 720; PlayerSettings.usePlayerLog = true; PlayerSettings.gcIncremental = true; PlayerSettings.meshDeformation = MeshDeformation.GPUBatched; /* seven drivers with up to 70 000 corners each: the graphics card bends them, the processor needed a third of the frame for it */
             PlayerSettings.SetApplicationIdentifier(UnityEditor.Build.NamedBuildTarget.Standalone, "com.pogocat.streamerparty");
             var so = new SerializedObject(AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/ProjectSettings.asset")[0]); var p = so.FindProperty("activeInputHandler"); if (p != null) p.intValue = 1; so.ApplyModifiedPropertiesWithoutUndo();
@@ -102,9 +102,8 @@ namespace PogoCat.EditorTools
             AssetDatabase.Refresh(); string p = R + "Resources/GameAssets.asset"; var g = AssetDatabase.LoadAssetAtPath<GameAssets>(p); if (g == null) { Directory.CreateDirectory(R + "Resources"); g = ScriptableObject.CreateInstance<GameAssets>(); AssetDatabase.CreateAsset(g, p); }
             g.catModel = AssetDatabase.LoadAssetAtPath<GameObject>(R + "Models/Cat.fbx"); g.pogoModel = AssetDatabase.LoadAssetAtPath<GameObject>(R + "Models/Pogo.fbx");
             g.catClips = AssetDatabase.LoadAllAssetsAtPath(R + "Models/Cat.fbx").OfType<AnimationClip>().Where(c => !c.name.StartsWith("__")).ToArray();
-            g.salemModel = AssetDatabase.LoadAssetAtPath<GameObject>(R + "Models/Salem.fbx"); g.salemClips = AssetDatabase.LoadAllAssetsAtPath(R + "Models/Salem.fbx").OfType<AnimationClip>().Where(c => !c.name.StartsWith("__")).ToArray(); g.salemColor = AssetDatabase.LoadAssetAtPath<Texture2D>(R + "Textures/Salem_Color.png"); g.salemEyes = AssetDatabase.LoadAssetAtPath<Texture2D>(R + "Textures/Salem_Eyes.png"); Debug.Log($"[PC] salem model={g.salemModel != null} clips={string.Join(",", g.salemClips.Select(c => c.name + ":" + c.length.ToString("F2")))} tex={g.salemColor != null},{g.salemEyes != null}");
             g.basModel = AssetDatabase.LoadAssetAtPath<GameObject>(R + "Models/Basbousa.fbx"); g.basPogoModel = AssetDatabase.LoadAssetAtPath<GameObject>(R + "Models/BasbousaPogo.fbx"); g.basClips = AssetDatabase.LoadAllAssetsAtPath(R + "Models/Basbousa.fbx").OfType<AnimationClip>().Where(c => !c.name.StartsWith("__")).ToArray(); g.basColor = AssetDatabase.LoadAssetAtPath<Texture2D>(R + "Textures/Basbousa_Color.png"); g.basEyes = AssetDatabase.LoadAssetAtPath<Texture2D>(R + "Textures/Basbousa_Eyes.png"); Debug.Log($"[PC] basbousa model={g.basModel != null} pogo={g.basPogoModel != null} clips={string.Join(",", g.basClips.Select(c => c.name + ":" + c.length.ToString("F2")))} tex={g.basColor != null},{g.basEyes != null}");
-            var ts = g.toon != null ? g.toon : Shader.Find("PogoCat/Toon"); g.omarPrefab = OmarPrefab(ts); g.dhariPrefab = DhariPrefab(ts); g.dahoomPrefab = DahoomPrefab(ts); DahoomCar(g, ts);
+            var ts = g.toon != null ? g.toon : Shader.Find("PogoCat/Toon"); g.salemPrefab = SalemPrefab(ts); g.omarPrefab = OmarPrefab(ts); g.dhariPrefab = DhariPrefab(ts); g.dahoomPrefab = DahoomPrefab(ts); DahoomCar(g, ts);
             g.noniModel = AssetDatabase.LoadAssetAtPath<GameObject>(R + "Models/Noni.fbx"); g.noniPogoModel = AssetDatabase.LoadAssetAtPath<GameObject>(R + "Models/NoniPogo.fbx"); g.noniClips = AssetDatabase.LoadAllAssetsAtPath(R + "Models/Noni.fbx").OfType<AnimationClip>().Where(c => !c.name.StartsWith("__")).ToArray(); g.noniColor = AssetDatabase.LoadAssetAtPath<Texture2D>(R + "Textures/Noni_Color.png"); g.noniEyes = AssetDatabase.LoadAssetAtPath<Texture2D>(R + "Textures/Noni_Eyes.png"); Debug.Log($"[PC] noni model={g.noniModel != null} pogo={g.noniPogoModel != null} clips={string.Join(",", g.noniClips.Select(c => c.name + ":" + c.length.ToString("F2")))} tex={g.noniColor != null},{g.noniEyes != null}");
             g.props = AssetDatabase.LoadAllAssetsAtPath(R + "Models/Props.fbx").Concat(AssetDatabase.LoadAllAssetsAtPath(R + "Models/Karts.fbx")).Concat(AssetDatabase.LoadAllAssetsAtPath(R + "Models/Cars.fbx")).Concat(AssetDatabase.LoadAllAssetsAtPath(R + "Models/CarNoni.fbx")).Concat(AssetDatabase.LoadAllAssetsAtPath(R + "Models/CarDhari.fbx")).Concat(AssetDatabase.LoadAllAssetsAtPath(R + "Models/CarDahoom.fbx")).Concat(AssetDatabase.LoadAllAssetsAtPath(R + "Models/GulfItems.fbx")).Concat(AssetDatabase.LoadAllAssetsAtPath(R + "Models/GulfCity.fbx")).OfType<Mesh>().Select(m => new GameAssets.NamedMesh { name = m.name, mesh = m }).ToList();
             var gone = "Paint Trim Glow Brake Dark WheelF WheelR CaliperF CaliperR".Split(' ').Select(n => "Kart_" + n + "_dahoom").Where(n => g.props.All(x => x.name != n)).ToArray(); if (gone.Length > 0) Debug.LogWarning("[PC] CarDahoom.fbx lacks " + string.Join(", ", gone) + ": Dahoom drives without them");
@@ -121,6 +120,42 @@ namespace PogoCat.EditorTools
         {
             string p = R + $"Materials/{name}.mat"; var m = AssetDatabase.LoadAssetAtPath<Material>(p); if (m == null) { m = new Material(toon); AssetDatabase.CreateAsset(m, p); }
             m.shader = toon; m.enableInstancing = true; m.SetFloat("_Rim", rim); m.SetFloat("_Gloss", gloss); m.SetFloat("_Emission", emission); m.SetColor("_Color", Color.white); m.SetFloat("_Softness", 0.45f); m.SetFloat("_Cloud", 0); m.SetFloat("_Cull", 2); m.SetTexture("_MainTex", AssetDatabase.LoadAssetAtPath<Texture2D>(R + $"Textures/{tex}.png")); m.SetFloat("_VertexColor", 0); m.EnableKeyword("_ALBEDO_MAP"); EditorUtility.SetDirty(m); return m;
+        }
+
+        /// <summary>The light mesh has three parts, and Unity numbers them as they come in the file. Each one gets the material of the full mesh it lies on, whatever its number is.</summary>
+        static Material[] FarSkin(SalemNpc npc, SkinnedMeshRenderer far, SkinnedMeshRenderer[] parts)
+        {
+            Vector3 Middle(string n) => parts.First(r => r.name == n).sharedMesh.bounds.center; var on = new[] { (Middle("Salem_Body"), npc.bodyMaterial), (Middle("Salem_Head"), npc.headMaterial), ((Middle("Salem_ShoeL") + Middle("Salem_ShoeR")) / 2, npc.shoeMaterial) };
+            var skin = Enumerable.Range(0, far.sharedMesh.subMeshCount).Select(i => { Vector3 c = far.sharedMesh.GetSubMesh(i).bounds.center; return on.OrderBy(x => (x.Item1 - c).sqrMagnitude).First().Item2; }).ToArray(); if (skin.Length != 3 || skin.Distinct().Count() != 3) Debug.LogError("[PC] salem: the light mesh needs one part each for body, head and shoes, it has " + string.Join(", ", skin.Select(m => m.name))); return skin;
+        }
+        /// <summary>NPC_SALEM: model, clips and his four painted materials in one reusable prefab. The extra sole under his left shoe shares the material of the shoes.</summary>
+        static GameObject SalemPrefab(Shader toon)
+        {
+            Directory.CreateDirectory(R + "Materials"); Directory.CreateDirectory(R + "Prefabs"); AssetDatabase.Refresh();
+            var model = AssetDatabase.LoadAssetAtPath<GameObject>(R + "Models/Salem.fbx"); if (model == null) { Debug.LogError("[PC] Salem.fbx is missing"); return null; }
+            var root = new GameObject(SalemNpc.Id); var body = (GameObject)PrefabUtility.InstantiatePrefab(model, root.transform); body.name = "Salem"; body.transform.localPosition = Vector3.zero; var npc = root.AddComponent<SalemNpc>();
+            npc.bodyMaterial = Mat(toon, "salem body", "Salem_Body", 0.50f, 0.03f, 1.50f); npc.headMaterial = Mat(toon, "salem head", "Salem_Head", 0.50f, 0.03f, 1.50f); npc.eyesMaterial = Mat(toon, "salem eyes", "Salem_Eyes", 0, 0, 1.20f); npc.shoeMaterial = Mat(toon, "salem shoes", "Salem_Shoes", 0.14f, 0, 1.00f);
+            void Grey(Material m, float g) { m.SetColor("_Color", new Color(g, g, g, 1)); EditorUtility.SetDirty(m); } Grey(npc.bodyMaterial, 0.65f); Grey(npc.headMaterial, 0.65f); Grey(npc.eyesMaterial, 0.765f); Grey(npc.shoeMaterial, 0.69f); foreach (var m in new[] { npc.headMaterial, npc.eyesMaterial }) m.SetFloat("_Clear", 1); npc.bodyMaterial.SetFloat("_Cull", 0); npc.headMaterial.SetFloat("_Cull", 0);      // the shade of the fringe on his forehead is painted; and the inside of cuffs, hood and locks is drawn too, so nobody can look through them
+            npc.clips = AssetDatabase.LoadAllAssetsAtPath(R + "Models/Salem.fbx").OfType<AnimationClip>().Where(c => !c.name.StartsWith("__") && !c.name.EndsWith("Lean") /* bent down with his hands on his knees: not in the game */).ToArray(); var parts = root.GetComponentsInChildren<SkinnedMeshRenderer>(true); foreach (var r in parts) { r.sharedMaterials = r.name == "Salem_Far" ? FarSkin(npc, r, parts) : new[] { npc.Skin(r.name) }; r.enabled = r.name != "Salem_Far"; }
+            var need = "Body Head Eyes ShoeL ShoeR LiftL Far".Split(' ').Where(n => parts.All(r => r.name != "Salem_" + n)).Concat(System.Enum.GetNames(typeof(SalemNpc.Act)).Concat(new[] { "Neutral", "Drive", "Cheer" }).Where(n => npc.clips.All(c => c.name.Substring(c.name.LastIndexOf('|') + 1) != n))).Concat(new[] { npc.bodyMaterial, npc.headMaterial, npc.eyesMaterial, npc.shoeMaterial }.Where(m => m.mainTexture == null).Select(m => "texture of " + m.name)).ToArray(); if (need.Length > 0) Debug.LogError("[PC] salem lacks " + string.Join(", ", need));
+            SalemSoles(npc, body.transform, parts); var old = AssetDatabase.LoadAssetAtPath<GameObject>(R + "Prefabs/NPC_SALEM.prefab"); var was = old != null ? old.GetComponent<SalemNpc>() : null; if (was != null) npc.liftDepth = was.Depth; npc.ShowLift();      // the thickness somebody chose in the prefab stays, everything else comes from the model
+            var prefab = PrefabUtility.SaveAsPrefabAsset(root, R + "Prefabs/NPC_SALEM.prefab"); Debug.Log($"[PC] salem sole={npc.liftDepth:F3} ankles={npc.contactLeft:F5},{npc.contactRight:F5} clips={string.Join(",", npc.clips.Select(c => c.name + ":" + c.length.ToString("F2")))} parts={string.Join(",", parts.Select(r => r.name + ":" + r.sharedMesh.vertexCount + "v" + r.sharedMesh.subMeshCount + "s" + r.sharedMesh.blendShapeCount + "b"))}"); UnityEngine.Object.DestroyImmediate(root); return prefab;
+        }
+
+        /// <summary>
+        /// How high his ankles stand above the ground, measured on the meshes themselves: from the lowest point of each shoe to its ankle bone in the rest pose. The numbers in the code are what the model was built with, so a difference means that shoe and skeleton no longer belong together.
+        /// The thinnest and the thickest sole must end where the game expects the ground as well.
+        /// </summary>
+        static void SalemSoles(SalemNpc npc, Transform model, SkinnedMeshRenderer[] parts)
+        {
+            var limbs = new HumanLimbs(model); float Under(int s, string mesh, string shape = null)
+            {
+                var r = parts.FirstOrDefault(x => x.name == mesh); if (r == null) return float.NaN; var m = r.sharedMesh; var v = m.vertices; var d = new Vector3[v.Length]; if (shape != null) { int i = Enumerable.Range(0, m.blendShapeCount).Where(k => m.GetBlendShapeName(k).EndsWith(shape)).DefaultIfEmpty(-1).First(); if (i < 0) return float.NaN; m.GetBlendShapeFrameVertices(i, 0, d, null, null); }
+                float low = float.MaxValue; for (int i = 0; i < v.Length; i++) low = Mathf.Min(low, r.transform.TransformPoint(v[i] + d[i]).y); return model.TransformPoint(limbs.AnkleAtRest(s)).y - low;
+            }
+            void Check(string what, float found, float wanted) { if (!(Mathf.Abs(found - wanted) < 0.001f)) Debug.LogError($"[PC] salem: {what} is {found * 1000:F1} mm under the ankle, the code says {wanted * 1000:F1} mm"); }
+            float left = Mathf.Max(Under(0, "Salem_LiftL"), Under(0, "Salem_ShoeL")), right = Under(1, "Salem_ShoeR"); Check("the left sole", left, npc.contactLeft); Check("the right sole", right, npc.contactRight); if (left > 0) npc.contactLeft = left; if (right > 0) npc.contactRight = right;
+            float drawn = npc.liftDepth; foreach (var (depth, shape) in new[] { (0.03f, "LiftThin"), (0.15f, "LiftThick") }) { npc.liftDepth = depth; Check("the sole " + shape, Under(0, "Salem_LiftL", shape), npc.Contact(0)); } npc.liftDepth = drawn;
         }
 
         /// <summary>NPC_OMAR: model, clips and his two materials in one reusable prefab.</summary>
@@ -178,6 +213,6 @@ namespace PogoCat.EditorTools
         public static void SetupAndDev() { ProjectSetup.Run(); Dev(); }
         public static void Dev() => Build("../Builds/DevDahoom/StreamerParty.exe", ScriptingImplementation.Mono2x, BuildOptions.None);
         [MenuItem("Streamer Party/Build Windows release")]
-        public static void Release() => Build("../StreamerParty_Windows_1.4.3/StreamerParty.exe", ScriptingImplementation.IL2CPP, BuildOptions.CleanBuildCache);
+        public static void Release() => Build("../StreamerParty_Windows_1.5/StreamerParty.exe", ScriptingImplementation.IL2CPP, BuildOptions.CleanBuildCache);
     }
 }

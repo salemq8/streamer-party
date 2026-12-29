@@ -11,11 +11,11 @@ namespace PogoCat
         [Serializable] public class NamedMesh { public string name; public Mesh mesh; }
         [Serializable] public class NamedClip { public string name; public AudioClip clip; }
 
-        public GameObject catModel, pogoModel, salemModel, basModel, basPogoModel, noniModel, noniPogoModel, omarPrefab, dhariPrefab, dahoomPrefab;
+        public GameObject catModel, pogoModel, basModel, basPogoModel, noniModel, noniPogoModel, salemPrefab, omarPrefab, dhariPrefab, dahoomPrefab;
         /// <summary>Paint of Dahoom's race car: the painted bodywork, the parts with colours in the mesh, lamps, deep openings.</summary>
         public Material dahoomCarPaint, dahoomCarTrim, dahoomCarLight, dahoomCarDark;
-        public AnimationClip[] catClips, salemClips, basClips, noniClips;
-        public Texture2D salemColor, salemEyes, basColor, basEyes, noniColor, noniEyes;
+        public AnimationClip[] catClips, basClips, noniClips;
+        public Texture2D basColor, basEyes, noniColor, noniEyes;
         public List<NamedMesh> props = new List<NamedMesh>();
         public List<NamedClip> sounds = new List<NamedClip>();
         public Shader toon, sky, cloudSea, particle, shield, ground, ghost, facade;

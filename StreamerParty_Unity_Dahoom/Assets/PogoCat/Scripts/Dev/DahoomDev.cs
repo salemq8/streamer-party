@@ -31,6 +31,17 @@ namespace PogoCat
             }
         }
 
+        /// <summary>The game is closed in the middle of a level: -quitat seconds. -drop takes things away first, to find out what a bad ending comes from: start, goal (a whole Salem), frozen (his script), or renderers by name.</summary>
+        static IEnumerator QuitTest(Level lv) { Drop(lv); yield return new WaitForSeconds(float.Parse(Arg("-quitat"), System.Globalization.CultureInfo.InvariantCulture)); }
+        static void Drop(Level lv)
+        {
+            var drop = Arg("-drop", "").Split(',').Where(x => x != "").ToArray(); foreach (var s in lv.GetComponentsInChildren<SalemNpc>(true))
+            {
+                if (drop.Contains(s.role == SalemNpc.Role.Start ? "start" : "goal")) { UnityEngine.Object.DestroyImmediate(s.gameObject); continue; } if (drop.Contains("frozen")) s.enabled = false;
+                foreach (var r in s.GetComponentsInChildren<Renderer>(true)) { if (drop.Contains(r.name)) UnityEngine.Object.DestroyImmediate(r.gameObject); else if (drop.Contains("on")) r.enabled = true; else if (drop.Contains("off")) r.enabled = false; }
+            }
+        }
+
         static IEnumerator Dahoom(GameRoot g)
         {
             string dir = Arg("-dahoom"); Directory.CreateDirectory(dir); var ids = Arg("-ids", "1,2,3,4,5").Split(',').Select(int.Parse).ToArray(); bool staged = Arg("-stage", "0") == "1"; string tag = Arg("-char", "cat") + "_" + Arg("-lang", "ar"), log = Path.Combine(dir, $"dahoom_{tag}_{string.Join("", ids)}{(staged ? "_stage" : "")}.txt"); var sb = new StringBuilder(); void Check(string n, bool ok, string extra = "") { sb.AppendLine($"{(ok ? "PASS" : "FAIL")} {n} {extra}"); File.WriteAllText(log, sb.ToString()); }
@@ -42,6 +53,7 @@ namespace PogoCat
             foreach (int id in ids)
             {
                 string L = $"L{id}_{tag}_"; g.Play(id); while (g.state != GameRoot.State.Playing || g.level == null || g.level.def.number != id) yield return null; var lv = g.level; int n = lv.path.Count - 1; var all = lv.GetComponentsInChildren<DahoomNpc>(); Check($"L{id} one Dahoom", all.Length == 1, DahoomSpots.Why); if (all.Length == 0) continue; var d = all[0]; var pl = lv.path[d.Index];
+                if (Arg("-quitat") != null) { yield return QuitTest(lv); Check($"L{id} quits in the middle of the level", errors == 0, firstError); break; }
                 if (Arg("-look") != null) { yield return Look(g, lv, d, (n1, p, q, f) => { g.ui.gameObject.SetActive(false); g.cam.transform.SetPositionAndRotation(p, q); g.cam.cam.fieldOfView = f; Grab(n1); g.ui.gameObject.SetActive(true); }, $"look_L{id}"); continue; }
                 var others = lv.salemSpots.Select(s => s.position).Concat(lv.omarSpots.Select(s => s.position)).Concat(lv.dhariSpots.Select(s => s.position)).ToArray(); float friend = others.Min(p => Vector2.Distance(new Vector2(p.x, p.z), new Vector2(d.transform.position.x, d.transform.position.z)));
                 Check($"L{id} beside a safe landing", !pl.checkpoint && !pl.goal && !pl.start && pl.motion == null && pl.crumble == null && pl.body == null, $"{pl.name} of {n}, {pl.size.x:F1} m wide"); Check($"L{id} clear of the road and the friends", d.Spot.clearance >= 0.9f && friend > 3, $"{d.Spot.clearance:F2} m free, nearest friend {friend:F1} m"); Check($"L{id} no collider or rigidbody on him", d.GetComponentsInChildren<Collider>(true).Length == 0 && d.GetComponentsInChildren<Rigidbody>(true).Length == 0);
@@ -56,14 +68,15 @@ namespace PogoCat
                 if (staged)
                 {
                     // a dummy cat walks up and away: 1st approach, comes back too early, really leaves, 2nd approach
-                    g.bot = null; var dummy = new GameObject("dummy").transform; d.target = dummy; Vector3 f = Quaternion.Euler(0, d.Spot.yaw + 20, 0) * Vector3.forward; Vector3 At(float r) => d.transform.position + f * r + Vector3.up * 0.3f; dummy.position = At(16); foreach (var beh in g.cam.GetComponents<MonoBehaviour>()) beh.enabled = false; g.ui.gameObject.SetActive(false);
+                    g.bot = null; var dummy = new GameObject("dummy").transform; d.target = dummy; Vector3 f = Quaternion.Euler(0, d.Spot.yaw + 20, 0) * Vector3.forward; Vector3 At(float r) => d.transform.position + f * r + Vector3.up * 0.3f; dummy.position = At(16); foreach (var beh in g.cam.GetComponents<MonoBehaviour>()) if (Arg("-all") != null || !(beh is UnityEngine.Rendering.Universal.UniversalAdditionalCameraData)) beh.enabled = false; g.ui.gameObject.SetActive(false);
                     void Look() { g.cam.transform.position = d.transform.position + Quaternion.Euler(0, d.Spot.yaw + 14, 0) * Vector3.forward * 5.2f + Vector3.up * 1.6f; g.cam.transform.LookAt(d.transform.position + Vector3.up * 1.0f); g.cam.cam.fieldOfView = 34; }
                     var acts = new List<string>(); float t0 = Time.time, r0 = 16; int frame = 0; float wink = 0, smile0 = -1, smile1 = 0, twoEyes = 0, maxStep = 0, stepAt = 0; Vector3 lastHand = d.Bone("hand.R"); string last = ""; var plan = new (float t, float r)[] { (0, 16), (3, 16), (4.5f, 5), (10, 5), (11, 11), (14, 11), (15, 5.5f), (18, 5.5f), (19.5f, 15), (23, 15), (24.5f, 4.5f), (30, 4.5f), (31.5f, 15), (36, 15) };
-                    while (Time.time - t0 < 36)
+                    Drop(lv); float upto = float.Parse(Arg("-stagefor", "36"), System.Globalization.CultureInfo.InvariantCulture); bool film = Arg("-nofilm") == null; if (Arg("-withui") != null) g.ui.gameObject.SetActive(true);
+                    while (Time.time - t0 < upto)
                     {
-                        float t = Time.time - t0; for (int k = 1; k < plan.Length; k++) if (t <= plan[k].t) { r0 = Mathf.Lerp(plan[k - 1].r, plan[k].r, (t - plan[k - 1].t) / (plan[k].t - plan[k - 1].t)); break; } dummy.position = At(r0) + Vector3.up * Mathf.Abs(Mathf.Sin(t * 3)) * 0.8f; Look(); yield return new WaitForEndOfFrame(); Look();
+                        float t = Time.time - t0; for (int k = 1; k < plan.Length; k++) if (t <= plan[k].t) { r0 = Mathf.Lerp(plan[k - 1].r, plan[k].r, (t - plan[k - 1].t) / (plan[k].t - plan[k - 1].t)); break; } dummy.position = At(r0) + Vector3.up * Mathf.Abs(Mathf.Sin(t * 3)) * 0.8f; Look(); yield return Arg("-early") != null ? null : new WaitForEndOfFrame(); Look();
                         string a = d.act.ToString(); if (a != last) { acts.Add($"{a}@{t:F1}s/{r0:F0}m"); last = a; } if (t < 2.5f) smile0 = Mathf.Max(smile0, d.Shown("Calm")); if (d.act == DahoomNpc.Act.Hold) smile1 = Mathf.Max(smile1, d.Shown("Smile")); wink = Mathf.Max(wink, d.Shown("WinkL")); if (d.Shown("WinkL") > 0.5f) twoEyes = Mathf.Max(twoEyes, d.Shown("BlinkR"));
-                        Vector3 h = d.Bone("hand.R"); if (t > 0.3f && (h - lastHand).magnitude > maxStep) { maxStep = (h - lastHand).magnitude; stepAt = t; } lastHand = h; float grip = hand.InverseTransformPoint(stem.position).magnitude; if (grip0 < 0) grip0 = grip; gripOff = Mathf.Max(gripOff, Mathf.Abs(grip - grip0) / grip0); if (frame++ % 6 == 0 && t < 13.5f && id == ids[0]) Grab($"film_{tag}_{frame / 6:000}");
+                        Vector3 h = d.Bone("hand.R"); if (t > 0.3f && (h - lastHand).magnitude > maxStep) { maxStep = (h - lastHand).magnitude; stepAt = t; } lastHand = h; float grip = hand.InverseTransformPoint(stem.position).magnitude; if (grip0 < 0) grip0 = grip; gripOff = Mathf.Max(gripOff, Mathf.Abs(grip - grip0) / grip0); if (frame++ % 6 == 0 && t < 13.5f && id == ids[0] && film && frame <= int.Parse(Arg("-grabs", "999")) * 6) Grab($"film_{tag}_{frame / 6:000}");
                     }
                     Check($"L{id} two approaches, two flowers", d.Offers == 2 && d.Winks == 2, $"{d.Offers} offers, {d.Winks} winks"); Check($"L{id} order: idle, offer, hold, back, idle; only a look in between", string.Join(" ", acts).Contains("Offer") && acts.Count(x => x.StartsWith("Lean")) >= 1, string.Join(" ", acts)); Check($"L{id} calm alone, smiles at the cat, winks with one eye", smile0 > 0.6f && smile1 > 0.75f && wink > 0.98f && twoEyes < 0.05f, $"calm {smile0:F2} smile {smile1:F2} wink {wink:F2}"); Check($"L{id} the stem stays in the fist", gripOff < 0.01f, $"{gripOff:P1}"); Check($"L{id} the arm moves smoothly", maxStep < 0.075f, $"{maxStep * 100:F1} cm in one frame at most, at {stepAt:F1} s"); d.target = null; UnityEngine.Object.Destroy(dummy.gameObject); continue;
                 }

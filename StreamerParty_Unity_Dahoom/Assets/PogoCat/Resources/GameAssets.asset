@@ -14,11 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PogoCat.GameAssets
   catModel: {fileID: 919132149155446097, guid: cb7d6408dba396741bb39f188b3a3e22, type: 3}
   pogoModel: {fileID: 919132149155446097, guid: c8c861f21dd36b4429d70f1ffa08c589, type: 3}
-  salemModel: {fileID: 919132149155446097, guid: 8cb8593d9526e8243bed68c28f7158c4, type: 3}
   basModel: {fileID: 919132149155446097, guid: 317eba261447bf648a201c21f056b5db, type: 3}
   basPogoModel: {fileID: 919132149155446097, guid: 9ee8a2127ae259344ab9472193425748, type: 3}
   noniModel: {fileID: 919132149155446097, guid: 423111b619bbaa04790ea7320be965cb, type: 3}
   noniPogoModel: {fileID: 919132149155446097, guid: aebe714cf3e024c47a5410e5acee1465, type: 3}
+  salemPrefab: {fileID: 5503055227236916636, guid: 01d072d1fdb23964fa69c5bf6bf5e8ee, type: 3}
   omarPrefab: {fileID: 8556693196798955568, guid: 5ee0cb99c6c7d794d8cf129dee1d1c3d, type: 3}
   dhariPrefab: {fileID: 554591945274840426, guid: 6191676745f0bbd4e94a704ba65b3e2c, type: 3}
   dahoomPrefab: {fileID: 5367400071950003491, guid: 1a99f1d3ecab1d248a57f364450a8320, type: 3}
@@ -32,14 +32,6 @@ MonoBehaviour:
   - {fileID: 6507049858551844281, guid: cb7d6408dba396741bb39f188b3a3e22, type: 3}
   - {fileID: 3887028040497232452, guid: cb7d6408dba396741bb39f188b3a3e22, type: 3}
   - {fileID: -8066809477472168330, guid: cb7d6408dba396741bb39f188b3a3e22, type: 3}
-  salemClips:
-  - {fileID: 4983586098349156295, guid: 8cb8593d9526e8243bed68c28f7158c4, type: 3}
-  - {fileID: -793520357746782745, guid: 8cb8593d9526e8243bed68c28f7158c4, type: 3}
-  - {fileID: 5320159376579885943, guid: 8cb8593d9526e8243bed68c28f7158c4, type: 3}
-  - {fileID: -3280318037725559537, guid: 8cb8593d9526e8243bed68c28f7158c4, type: 3}
-  - {fileID: 8665167761764800571, guid: 8cb8593d9526e8243bed68c28f7158c4, type: 3}
-  - {fileID: 2389589915918538125, guid: 8cb8593d9526e8243bed68c28f7158c4, type: 3}
-  - {fileID: -3933609381882414410, guid: 8cb8593d9526e8243bed68c28f7158c4, type: 3}
   basClips:
   - {fileID: -6238145609379579718, guid: 317eba261447bf648a201c21f056b5db, type: 3}
   - {fileID: -8762899949946931627, guid: 317eba261447bf648a201c21f056b5db, type: 3}
@@ -72,8 +64,6 @@ MonoBehaviour:
   - {fileID: 7844623825628557126, guid: 423111b619bbaa04790ea7320be965cb, type: 3}
   - {fileID: 4658646347336216303, guid: 423111b619bbaa04790ea7320be965cb, type: 3}
   - {fileID: 870331466081353479, guid: 423111b619bbaa04790ea7320be965cb, type: 3}
-  salemColor: {fileID: 2800000, guid: 11b1b1214fa856e4aabe1a0e72ea2abb, type: 3}
-  salemEyes: {fileID: 2800000, guid: cefca78874b37424badbd542c8608fc5, type: 3}
   basColor: {fileID: 2800000, guid: 9bfb47172efbfe649ab3af7a5350ba75, type: 3}
   basEyes: {fileID: 2800000, guid: b31e76cc9a2223d49af6ce18ba9eb67c, type: 3}
   noniColor: {fileID: 2800000, guid: c10dad69ac4261546b1958fec9e50042, type: 3}

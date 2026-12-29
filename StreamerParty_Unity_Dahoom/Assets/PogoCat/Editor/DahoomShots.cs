@@ -17,11 +17,12 @@ namespace PogoCat.EditorTools
         const float Px = 0.0038f; static Camera cam; static string outDir; static GameObject root; static Animation anim; static readonly Dictionary<string, Transform> b = new Dictionary<string, Transform>(); static readonly Dictionary<SkinnedMeshRenderer, MeshFilter> twins = new Dictionary<SkinnedMeshRenderer, MeshFilter>();
         static string Arg(string n, string d) { var a = Environment.GetCommandLineArgs(); int i = Array.IndexOf(a, n); return i >= 0 && i + 1 < a.Length ? a[i + 1] : d; }
 
-        static void Stage()
+        /// <summary>An empty scene with the light of the first level. Also used by SalemShots.</summary>
+        internal static Camera Stage()
         {
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single); var t = Theme.Get((World)0); var sun = new GameObject("Sun").AddComponent<Light>(); sun.type = LightType.Directional; sun.shadows = LightShadows.Soft; sun.shadowStrength = 0.9f; sun.transform.rotation = Quaternion.LookRotation(-new Vector3(-0.35f, 0.75f, 0.6f)); sun.color = t.light.gamma; sun.intensity = t.lightPower; sun.shadowBias = 0.03f; sun.shadowNormalBias = 0.35f;
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat; RenderSettings.ambientLight = Color.black; RenderSettings.skybox = null; Shader.SetGlobalVector("_PogoSunDir", -sun.transform.forward); Shader.SetGlobalColor("_PogoFogColor", t.horizon); Shader.SetGlobalColor("_PogoLowColor", t.cloudLight); Shader.SetGlobalColor("_PogoSkyLight", t.skyLight * 0.72f); Shader.SetGlobalColor("_PogoGroundLight", t.groundLight * 0.5f); Shader.SetGlobalColor("_PogoShadowTint", t.shadowTint * 0.55f); Shader.SetGlobalColor("_PogoRimColor", t.rim); Shader.SetGlobalVector("_PogoFogParams", new Vector4(900, 1f / 9000f, -900, 0.01f));
-            cam = new GameObject("Cam").AddComponent<Camera>(); cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = new Color(1, 0.98f, 0.95f); cam.nearClipPlane = 0.05f; cam.farClipPlane = 90; QualitySettings.SetQualityLevel(2, true);
+            cam = new GameObject("Cam").AddComponent<Camera>(); cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = new Color(1, 0.98f, 0.95f); cam.nearClipPlane = 0.05f; cam.farClipPlane = 90; QualitySettings.SetQualityLevel(2, true); return cam;
         }
         static void Actor()
         {
@@ -42,9 +43,10 @@ namespace PogoCat.EditorTools
             }
         }
         static bool Near(string n) => n != "Dahoom_Far" && n != "Dahoom_Open";
-        static void Shoot(string name, int w, int h)
+        static void Shoot(string name, int w, int h) => Save(cam, Path.Combine(outDir, name + ".png"), w, h);
+        internal static void Save(Camera cam, string file, int w, int h)
         {
-            var rt = new RenderTexture(w, h, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB) { antiAliasing = 8 }; cam.targetTexture = rt; cam.Render(); var o = RenderTexture.active; RenderTexture.active = rt; var t = new Texture2D(w, h, TextureFormat.RGB24, false); t.ReadPixels(new Rect(0, 0, w, h), 0, 0); t.Apply(); RenderTexture.active = o; File.WriteAllBytes(Path.Combine(outDir, name + ".png"), t.EncodeToPNG()); cam.targetTexture = null; UnityEngine.Object.DestroyImmediate(t); UnityEngine.Object.DestroyImmediate(rt);
+            var rt = new RenderTexture(w, h, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB) { antiAliasing = 8 }; cam.targetTexture = rt; cam.Render(); var o = RenderTexture.active; RenderTexture.active = rt; var t = new Texture2D(w, h, TextureFormat.RGB24, false); t.ReadPixels(new Rect(0, 0, w, h), 0, 0); t.Apply(); RenderTexture.active = o; File.WriteAllBytes(file, t.EncodeToPNG()); cam.targetTexture = null; UnityEngine.Object.DestroyImmediate(t); UnityEngine.Object.DestroyImmediate(rt);
         }
         static Vector3 Dir(float yaw, float up = 0) => (Quaternion.Euler(0, yaw, 0) * Vector3.forward + Vector3.up * up).normalized;
         /// <summary>No perspective: a window of the drawing (pixels) seen from one side.</summary>

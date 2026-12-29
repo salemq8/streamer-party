@@ -78,6 +78,23 @@ Fonts: based on Lalezar and Readex Pro, plus Liberation Sans, SIL Open Font Lice
 All models, animations, sounds and music were made for this game. Made with Unity.
 
 
+الجديد في 1.5
+-------------
+- سالم انبنى من يديد كامل: الوجه واللحية والشعر، والهودي السماوي والريشة، والساعة الحمرا والجزمة السودة.
+- عند البداية يطالعك ويبتسم ويلوّح لك.
+- بآخر نطة ينطرك ويلوّح وعينه عليك لين تهبط، وبعدها يصفق ويحتفل معاك.
+- وبسباق السيارات قاعد بسيارته الزرقا بشكله اليديد.
+- اللعبة تسكّر على طول أول ما ينحفظ تقدمك. قبل كان ممكن تطيح وقت الإغلاق.
+
+New in 1.5
+----------
+- Salem rebuilt from scratch: face, beard and hair, sky-blue hoodie with the feather, red watch and black running shoes.
+- At the start he looks at you, smiles and waves.
+- At the last jump he waves you in and keeps his eyes on you until you land, then claps and celebrates with you.
+- In the kart races he sits in his blue car in his new look.
+- The game closes as soon as your progress is saved. Before, it could crash while closing.
+
+
 الجديد في 1.4.3 (كل اللي تغيّر من نسخة 1.0)
 -------------------------------------------
 - اسم اللعبة صار ستريمر بارتي، وفيها زر تحديث: تحدّثها من داخل اللعبة.
